@@ -1,4 +1,4 @@
-/* Spell Sprouts — progress persistence (localStorage, versioned). */
+/* SpellEats — progress persistence (localStorage, versioned). */
 window.SS_STORE = (function () {
   const KEY = 'spellSprouts.v1';
   const defaults = () => ({

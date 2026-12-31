@@ -1,4 +1,4 @@
-/* Spell Sprouts — original character art (hand-built SVG, no external assets).
+/* SpellEats — original character art (hand-built SVG, no external assets).
  *  Mira — welcome guide + Market Master (sunflower clip, side braid, teal dress)
  *  Pip  — Sunny Orchard (toddler, knitted sprout beanie, striped orange romper)
  *  Zuri — Veggie Patch (two puffs with pink bobbles, sunshine tee, blue skirt)

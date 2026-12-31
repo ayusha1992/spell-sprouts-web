@@ -1,4 +1,4 @@
-/* Spell Sprouts — game content.
+/* SpellEats — game content.
  * Each world has a guide character and a difficulty profile:
  *   ghost:  how many letters are pre-printed faintly in the slots (Infinity = whole word)
  *   decoys: extra wrong letter tiles mixed into the tray

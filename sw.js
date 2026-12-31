@@ -1,5 +1,5 @@
 /* Offline cache for the web/PWA build (the Android app bundles everything locally). */
-const CACHE = 'spell-sprouts-v8';
+const CACHE = 'spell-sprouts-v9';
 // Character voice clips: precache every clip listed in the manifest so the game talks offline.
 self.window = self; importScripts('js/voice-manifest.js');
 const VOICE = Object.keys(self.SS_VOICE || {}).map(k => `assets/voice/${k}.mp3`);
@@ -14,6 +14,8 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // Third-party requests (Google AdSense) are never cached by the app.
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   // Live settings and the owner admin page always come from the network (config.js keeps its own offline copy).
   if (/\/(?:config\.json|admin\.html|js\/admin\.js)$/.test(new URL(e.request.url).pathname)) return;
   // Network-first for the app shell (html/js/css/manifest) so updates reach returning players; cache-first for art/fonts.

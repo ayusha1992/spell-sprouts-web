@@ -1,4 +1,4 @@
-/* Spell Sprouts — reward art (hand-built SVG): crown, diamond, treasure chest, points coin.
+/* SpellEats — reward art (hand-built SVG): crown, diamond, treasure chest, points coin.
  * Returned as strings so they can be inlined in HTML or drawn onto the certificate canvas
  * (file:// images would taint the canvas in the Android WebView; inline data never does). */
 window.SS_ART = (function () {

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
-  <title>Spell Sprouts · Owner admin</title>
+  <title>SpellEats · Owner admin</title>
   <style>
     :root { --ink: #2D2A4A; --muted: #6B6890; --green: #2BB673; --red: #E5484D; --line: #E7E3F5; }
     * { box-sizing: border-box; }
@@ -36,7 +36,7 @@
 </head>
 <body>
 <main>
-  <h1>Spell Sprouts · Owner admin</h1>
+  <h1>SpellEats · Owner admin</h1>
   <p class="sub">Change ads, the free daily limit and prices for every player. Changes go live about a minute after you save.</p>
 
   <section class="card" id="login">
@@ -63,6 +63,16 @@
         <div><label for="adSkipAfter">Skip ad after (seconds)</label><input type="number" id="adSkipAfter" min="0" max="30" step="1"></div>
         <div><label for="adLength">Ad length (seconds)</label><input type="number" id="adLength" min="3" max="60" step="1"></div>
       </div>
+    </section>
+
+    <section class="card">
+      <h2>Google AdSense (website)</h2>
+      <p class="fine">Rewarded ads in the treasure chest on the website, through AdSense for H5 games. Leave the publisher ID empty to use the built-in ads. The Android app cannot show AdSense (Google policy); it needs AdMob.</p>
+      <div class="grid">
+        <div><label for="adsenseClient">Publisher ID</label><input id="adsenseClient" placeholder="ca-pub-0000000000000000" autocomplete="off" spellcheck="false"></div>
+        <div><label for="adsenseFreq">Minimum time between ads</label><input id="adsenseFreq" placeholder="30s"></div>
+      </div>
+      <label class="switch"><span>AdSense test ads<small>On: Google shows test ads only (no earnings). Turn off after AdSense approves the site.</small></span><input type="checkbox" id="adsenseTest"></label>
     </section>
 
     <section class="card">

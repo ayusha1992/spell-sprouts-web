@@ -1,6 +1,6 @@
 {
-  "name": "Spell Sprouts — Fruit & Veggie Spelling",
-  "short_name": "Spell Sprouts",
+  "name": "SpellEats — Fruit & Veggie Spelling",
+  "short_name": "SpellEats",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

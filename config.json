@@ -26,5 +26,10 @@
     }
   },
   "classroomFreeSchools": 50,
-  "updated": ""
+  "updated": "",
+  "adsense": {
+    "client": "",
+    "test": true,
+    "frequencyHint": "30s"
+  }
 }

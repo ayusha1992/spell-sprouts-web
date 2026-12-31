@@ -1,4 +1,4 @@
-/* Spell Sprouts — rewarded ad slot behind the treasure chest.
+/* SpellEats — rewarded ad slot behind the treasure chest.
  *
  * SS_ADS.show() resolves true once the child has earned the reward (watched past the skip point
  * or to the end). Providers, in order:
@@ -6,7 +6,12 @@
  *      AndroidAds.show(); the app must then call window.__ssAdDone(true|false).
  *      Use a child-directed, Google Play Families certified SDK (e.g. AdMob with
  *      tagForChildDirectedTreatment and max ad content rating G).
- *   2. Built-in "house ads": short, child-friendly healthy-habit spots, no network, no tracking.
+ *   2. Google AdSense on the website (not in the Android WebView: AdSense policy forbids it there),
+ *      through the H5 Games Ad Placement API: a rewarded adBreak(). Every request is tagged for child
+ *      treatment (data-tag-for-age-treatment="1") and asks for non-personalised ads. Enabled only when
+ *      the owner sets a publisher ID in config.json (admin page); otherwise nothing is loaded from Google.
+ *      If Google has no ad ready (not approved yet, no fill, ad blocker, offline) the house ad plays instead.
+ *   3. Built-in "house ads": short, child-friendly healthy-habit spots, no network, no tracking.
  * Timings come from SS_DATA.economy (adSkipAfter seconds before Skip appears, adLength total).
  */
 window.SS_ADS = (function () {
@@ -21,13 +26,56 @@ window.SS_ADS = (function () {
     { id: 'garden', title: 'Grow a little garden!', text: 'Plant a seed with a grown-up and watch it sprout.',
       foods: ['seedling', 'pepper', 'peas', 'corn', 'potato'], bg: ['#EDE3FF', '#E3F9D9'], kid: 'leo' },
   ];
-  let next = 0;
+  let next = 0, gShowing = false, gLoaded = false;
+
+  const gCfg = () => {
+    const c = window.SS_CONFIG && window.SS_CONFIG.c.adsense;
+    return c && /^ca-pub-\d{10,20}$/.test(c.client) && /^https?:$/.test(location.protocol) && !window.AndroidTTS ? c : null;
+  };
+  // Load the AdSense tag ahead of time so a rewarded ad can be preloaded. Called by the app only when ads are on (free plan).
+  function prepare() {
+    const c = gCfg(); if (!c || gLoaded) return;
+    gLoaded = true;
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adsbygoogle.requestNonPersonalizedAds = 1;
+    window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+    const s = document.createElement('script');
+    s.async = true; s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(c.client);
+    s.setAttribute('data-ad-frequency-hint', c.frequencyHint);
+    s.setAttribute('data-tag-for-age-treatment', '1');
+    if (c.test) s.setAttribute('data-adbreak-test', 'on');
+    document.head.appendChild(s);
+    window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+  }
 
   function show() {
     if (window.AndroidAds && typeof AndroidAds.isReady === 'function') {
-      try { if (AndroidAds.isReady()) return native(); } catch (e) { /* fall through to a house ad */ }
+      try { if (AndroidAds.isReady()) return native(); } catch (e) { /* fall through */ }
     }
+    if (gCfg()) { prepare(); return google(); }
     return house();
+  }
+
+  // Rewarded AdSense ad. Resolves true when watched to the end, false when the child closed it early.
+  function google() {
+    return new Promise(resolve => {
+      let settled = false, started = false;
+      const done = (v) => { if (settled) return; settled = true; gShowing = false; clearTimeout(guard); resolve(v); };
+      const fallback = () => { if (!settled && !started) { settled = true; clearTimeout(guard); house().then(resolve); } };
+      const guard = setTimeout(fallback, 3000);   // tag blocked or never answered
+      try {
+        window.adBreak({
+          type: 'reward', name: 'treasure_chest',
+          beforeAd: () => { started = true; gShowing = true; },
+          afterAd: () => { gShowing = false; },
+          beforeReward: (showAdFn) => { started = true; clearTimeout(guard); showAdFn(); },   // the child already chose to open the chest
+          adViewed: () => done(true),
+          adDismissed: () => done(false),
+          adBreakDone: () => { if (!started) fallback(); else if (!settled) done(false); },
+        });
+      } catch (e) { fallback(); }
+    });
   }
 
   function native() {
@@ -74,6 +122,7 @@ window.SS_ADS = (function () {
     });
   }
 
-  const active = () => !!document.querySelector('.ad-overlay');
-  return { show, active, house: HOUSE };
+  const active = () => gShowing || !!document.querySelector('.ad-overlay');
+  const provider = () => (window.AndroidAds && typeof AndroidAds.isReady === 'function') ? 'native' : gCfg() ? 'google' : 'house';
+  return { show, prepare, provider, active, house: HOUSE };
 })();

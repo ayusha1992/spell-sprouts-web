@@ -1,4 +1,4 @@
-/* Spell Sprouts — business settings (ads on/off, daily limit, prices).
+/* SpellEats — business settings (ads on/off, daily limit, prices).
    Defaults ship inside the app. The owner changes them on admin.html, which commits config.json
    to the public web repo; the app fetches that file on start, caches it, and applies it next to the defaults. */
 window.SS_CONFIG = (function () {
@@ -16,6 +16,9 @@ window.SS_CONFIG = (function () {
       wordPack: { USD: 1.99, INR: 99 },
     },
     classroomFreeSchools: 50,
+    // Google AdSense (website only; the Android app must use AdMob). Empty client = AdSense off, built-in ads are used.
+    // Uses the H5 Games Ad Placement API (rewarded adBreak) and tags every request as child-directed.
+    adsense: { client: '', test: true, frequencyHint: '30s' },
     updated: '',
   });
   const LIMITS = { dailyPoints: [0, 100000], wordCost: [1, 10000], chestDiamonds: [1, 100], maxChestsPerDay: [0, 100], adSkipAfter: [0, 30], adLength: [3, 60] };
@@ -35,6 +38,12 @@ window.SS_CONFIG = (function () {
       for (const c of ['USD', 'INR']) if (typeof p[c] === 'number' && p[c] >= 0 && p[c] < 100000) d.prices[t][c] = Math.round(p[c] * 100) / 100;
     }
     if (Number.isInteger(raw.classroomFreeSchools) && raw.classroomFreeSchools >= 0) d.classroomFreeSchools = raw.classroomFreeSchools;
+    if (raw.adsense && typeof raw.adsense === 'object') {
+      const a = raw.adsense;
+      if (typeof a.client === 'string' && (a.client === '' || /^ca-pub-\d{10,20}$/.test(a.client))) d.adsense.client = a.client;
+      if (typeof a.test === 'boolean') d.adsense.test = a.test;
+      if (typeof a.frequencyHint === 'string' && /^\d{2,3}s$/.test(a.frequencyHint)) d.adsense.frequencyHint = a.frequencyHint;
+    }
     if (typeof raw.updated === 'string') d.updated = raw.updated.slice(0, 40);
     return d;
   }

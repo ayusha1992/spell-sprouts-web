@@ -1,4 +1,4 @@
-/* Spell Sprouts — app controller. Plain JS, no build step; runs in Android WebView, PWA and desktop browsers. */
+/* SpellEats — app controller. Plain JS, no build step; runs in Android WebView, PWA and desktop browsers. */
 (function () {
   const D = window.SS_DATA, C = window.SS_CHARS, A = window.SS_AUDIO, S = window.SS_STORE, ART = window.SS_ART, ADS = window.SS_ADS, CFG = window.SS_CONFIG;
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -127,9 +127,9 @@
     const name = S.s.name;
     app.innerHTML = `
       <section class="home">
-        <div class="logo" aria-label="Spell Sprouts">
+        <div class="logo" aria-label="SpellEats">
           <span class="logo-word">${'Spell'.split('').map((c, i) => `<b style="--i:${i}">${c}</b>`).join('')}</span>
-          <span class="logo-word two">${'Sprouts'.split('').map((c, i) => `<b style="--i:${i + 5}">${c}</b>`).join('')}</span>
+          <span class="logo-word two">${'Eats'.split('').map((c, i) => `<b style="--i:${i + 5}">${c}</b>`).join('')}</span>
           <img class="logo-sprout" src="${img('seedling')}" alt="">
         </div>
         <div class="home-stage">
@@ -163,7 +163,7 @@
           ${['pip', 'zuri', 'leo', 'mira'].map((k, i) => `<div class="kid-wrap bob" style="--d:${i * 0.2}s">${C.svg(k, i % 2 ? 'cheer' : 'wave')}<span class="kid-name">${C.kids[k].name}</span></div>`).join('')}
         </div>
         <div class="card onboard-card">
-          <h2>Welcome to Spell Sprouts!</h2>
+          <h2>Welcome to SpellEats!</h2>
           <p>Meet Pip, Zuri, Leo and Mira. They'll help you spell 33 fruits and vegetables.</p>
           <label for="nm">What's your name?</label>
           <input id="nm" maxlength="16" autocomplete="off" placeholder="Type your name" autofocus>
@@ -588,7 +588,7 @@
       <h2>${capped ? 'Super busy speller!' : 'Out of points!'}</h2>
       <p class="chest-msg">${capped ? `You can open ${E.maxChestsPerDay} chests a day. ${E.dailyPoints} new points arrive tomorrow!` : `You used today's ${E.dailyPoints} free points. Diamonds are hiding in the treasure chest!`}</p>
       <button class="chest-btn ${capped ? 'tired' : 'wobble'}" data-act="openchest" aria-label="${capped ? 'Treasure chest, come back tomorrow' : 'Open the treasure chest'}" ${capped ? 'disabled' : ''}>${ART.chest(false)}</button>
-      ${capped || !adsOn() ? '' : `<p class="fine ad-note">Grown-ups: the chest plays a short ad first. It can be skipped after ${E.adSkipAfter} seconds.</p>`}
+      ${capped || !adsOn() ? '' : `<p class="fine ad-note">Grown-ups: the chest plays a short ad first. ${ADS.provider() === 'house' ? `It can be skipped after ${E.adSkipAfter} seconds.` : 'Watch it to the end to get the diamonds.'}</p>`}
       <div class="row"><button class="btn ghost" data-act="notnow">${capped ? 'OK' : 'Not now'}</button>${capped || !paidOffered() ? '' : '<button class="btn secondary" data-act="upgrade">No ads: Full Garden</button>'}</div>
     </div>`;
     app.appendChild(m);
@@ -601,8 +601,14 @@
     btn.onclick = async () => {
       if (capped || m.classList.contains('busy')) return;
       m.classList.add('busy'); A.stop(); A.play('pop');
-      if (adsOn()) await ADS.show();
+      const watched = adsOn() ? await ADS.show() : true;
       if (t !== token || !m.isConnected) return;
+      if (watched === false) {   // Google rewarded ad closed early: no reward (AdSense rule); the child may try again
+        m.classList.remove('busy');
+        $('.chest-msg', m).textContent = 'The chest stayed shut. Watch the whole video to find the diamonds!';
+        A.play('wrong'); btn.focus({ preventScroll: true });
+        return;
+      }
       const ww = wallet(); ww.chests++; ww.diamonds += E.chestDiamonds; S.save();
       btn.classList.remove('wobble'); btn.disabled = true;
       btn.innerHTML = ART.chest(true) + Array.from({ length: E.chestDiamonds }, (_, k) => `<span class="gem-fly" style="--k:${k}">${ART.gem()}</span>`).join('');
@@ -743,7 +749,7 @@
     g.fillStyle = ng; g.fillText(nm, W / 2, 790);
     g.strokeStyle = '#F2B705'; g.lineWidth = 6; g.beginPath(); g.moveTo(W / 2 - 520, 830); g.lineTo(W / 2 + 520, 830); g.stroke();
     text('Master of Fruits & Vegetables', 940, F(800, 92), '#FF9F1C');
-    text(`for spelling all ${D.all.length} fruits and vegetables in Spell Sprouts`, 1020, F(600, 46), '#2D2A4A');
+    text(`for spelling all ${D.all.length} fruits and vegetables in SpellEats`, 1020, F(600, 46), '#2D2A4A');
     const on = S.s.masterOn ? new Date(S.s.masterOn + 'T12:00:00') : new Date();
     text(on.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), 1110, F(700, 44), '#5B5880', 700);
     const sx = W / 2, sy = 1225; // gold seal
@@ -783,7 +789,7 @@
       A.play('pop');
       if (!canvas || drawnFor !== nm) { clearTimeout(timer); await render(); }
       if (t !== token || !canvas) return;
-      const file = `Spell-Sprouts-Certificate-${(nm || 'Master').replace(/[^\p{L}\p{N}-]+/gu, '-')}.png`;
+      const file = `SpellEats-Certificate-${(nm || 'Master').replace(/[^\p{L}\p{N}-]+/gu, '-')}.png`;
       if (window.AndroidFiles && typeof AndroidFiles.saveImage === 'function') {
         window.__ssSaved = (r) => { msg.textContent = r === 'ok' ? 'Saved to your Pictures folder!' : 'Could not save the certificate. Please allow storage and try again.'; };
         const r = AndroidFiles.saveImage(canvas.toDataURL('image/png').split(',')[1], file);
@@ -862,8 +868,8 @@
           ${toggle('sounds', 'Say letter sounds (ah, buh, kuh) instead of names', s.letterMode === 'sounds')}
           ${toggle('unlockAll', 'Unlock all worlds and words', s.unlockAll)}
           <button class="btn danger" data-act="reset">Reset all progress</button>
-          <p class="fine">${isFull() ? 'Full Garden: no ads and no daily limit.' : `Free plan: worlds 1–${CFG.c.freeWorlds}${limitOn() ? `, ${E.dailyPoints / E.wordCost} free words a day` : ''}${adsOn() ? ', and a short child-friendly ad (skippable after ' + E.adSkipAfter + ' seconds) only when your child chooses to open a treasure chest for extra words' : ''}.`} Spell Sprouts collects no personal data; progress is saved only on this device.</p>
-          <p class="fine">Fruit &amp; vegetable artwork: Twemoji © Twitter/X and contributors, CC-BY 4.0. Characters and app © Spell Sprouts.</p>
+          <p class="fine">${isFull() ? 'Full Garden: no ads and no daily limit.' : `Free plan: worlds 1–${CFG.c.freeWorlds}${limitOn() ? `, ${E.dailyPoints / E.wordCost} free words a day` : ''}${adsOn() ? ', and a short child-friendly ad (skippable after ' + E.adSkipAfter + ' seconds) only when your child chooses to open a treasure chest for extra words' : ''}.`} SpellEats collects no personal data; progress is saved only on this device.</p>
+          <p class="fine">Fruit &amp; vegetable artwork: Twemoji © Twitter/X and contributors, CC-BY 4.0. Characters and app © SpellEats.</p>
         </div>
         ${plansCard()}
       </section>`;
@@ -916,7 +922,7 @@
       A.play('tap');
       if (CFG.c.purchaseMode === 'store') {
         if (window.AndroidBilling && typeof AndroidBilling.buy === 'function') AndroidBilling.buy('full_garden');
-        else done(false, 'Purchases open in the Spell Sprouts app from Google Play.');
+        else done(false, 'Purchases open in the SpellEats app from Google Play.');
       } else confirmBox(`Test purchase: unlock the Full Garden without paying? (Real price ${CFG.price('fullGarden')})`, () => done(true), 'Unlock');
     };
     const rs = $('[data-act=restore]');
@@ -995,7 +1001,8 @@
     if (play.phase === 'spell' && e.key === ' ' && e.target === document.body) { e.preventDefault(); A.say(play.x.w, { clip: `w/${play.x.w}` }); }
   });
   // New settings from config.json (ads, limits, prices) arrive after start: refresh what's on screen.
-  window.addEventListener('ss-config', () => { if (!$('.modal')) refreshWallet(); });
+  window.addEventListener('ss-config', () => { if (!$('.modal')) refreshWallet(); if (adsOn()) ADS.prepare(); });
+  if (adsOn()) ADS.prepare();   // preload Google's rewarded ad (website, free plan, publisher ID set); no-op otherwise
   // First user gesture unlocks audio on mobile browsers.
   document.addEventListener('pointerdown', () => A.unlock(), { once: true });
 

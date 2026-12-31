@@ -1,4 +1,4 @@
-/* Spell Sprouts — character voices + synthesized sound effects.
+/* SpellEats — character voices + synthesized sound effects.
  * Character lines are pre-recorded clips (assets/voice/<key>.mp3, listed in js/voice-manifest.js),
  * one voice per character. Anything without a clip falls back to text-to-speech: the native
  * Android TextToSpeech bridge inside the app (WebView has no speechSynthesis), else the Web Speech API.

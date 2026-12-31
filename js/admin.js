@@ -1,4 +1,4 @@
-/* Owner admin for Spell Sprouts: edits config.json in the public web repo through the GitHub API.
+/* Owner admin for SpellEats: edits config.json in the public web repo through the GitHub API.
    Access control is GitHub itself: only a token that can push to the repo can save. */
 (function () {
   const OWNER = 'ayusha1992', REPO = 'spell-sprouts-web', PATH = 'config.json', BRANCH = 'main';
@@ -26,6 +26,7 @@
     ECON.forEach(k => $(k).value = c.economy[k]);
     PRICES.forEach(t => ['USD', 'INR'].forEach(cur => $(`${t}.${cur}`).value = c.prices[t][cur]));
     $('purchaseMode').value = c.purchaseMode;
+    $('adsenseClient').value = c.adsense.client; $('adsenseFreq').value = c.adsense.frequencyHint; $('adsenseTest').checked = c.adsense.test;
     $('stamp').textContent = c.updated ? `Last published ${new Date(c.updated).toLocaleString()}` : '';
   }
   function read() {
@@ -36,6 +37,7 @@
       economy: Object.fromEntries(ECON.map(k => [k, int(k)])),
       prices: Object.fromEntries(PRICES.map(t => [t, { USD: Number($(`${t}.USD`).value), INR: Number($(`${t}.INR`).value) }])),
       classroomFreeSchools: int('classroomFreeSchools'),
+      adsense: { client: $('adsenseClient').value.trim(), test: $('adsenseTest').checked, frequencyHint: $('adsenseFreq').value.trim() || '30s' },
       updated: new Date().toISOString(),
     };
     // Run the same checks as the app; anything it would reject is reported instead of silently dropped.
@@ -43,6 +45,8 @@
     for (const k of ['freeWorlds', 'classroomFreeSchools']) if (cleaned[k] !== c[k]) bad.push(k);
     for (const k of ECON) if (cleaned.economy[k] !== c.economy[k]) bad.push(k);
     for (const t of PRICES) for (const cur of ['USD', 'INR']) if (cleaned.prices[t][cur] !== Math.round(c.prices[t][cur] * 100) / 100) bad.push(`${t} ${cur}`);
+    if (cleaned.adsense.client !== c.adsense.client) bad.push('Publisher ID (looks like ca-pub-1234567890123456)');
+    if (cleaned.adsense.frequencyHint !== c.adsense.frequencyHint) bad.push('Minimum time between ads (like 30s)');
     if (bad.length) throw new Error('Check these values: ' + bad.join(', '));
     return cleaned;
   }
