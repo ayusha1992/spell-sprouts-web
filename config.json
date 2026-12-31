@@ -1,0 +1,30 @@
+{
+  "adsEnabled": true,
+  "dailyLimitEnabled": true,
+  "freeWorlds": 2,
+  "purchaseMode": "test",
+  "economy": {
+    "dailyPoints": 1000,
+    "wordCost": 50,
+    "chestDiamonds": 3,
+    "maxChestsPerDay": 10,
+    "adSkipAfter": 5,
+    "adLength": 15
+  },
+  "prices": {
+    "fullGarden": {
+      "USD": 3.99,
+      "INR": 199
+    },
+    "classroom": {
+      "USD": 29,
+      "INR": 1999
+    },
+    "wordPack": {
+      "USD": 1.99,
+      "INR": 99
+    }
+  },
+  "classroomFreeSchools": 50,
+  "updated": ""
+}

@@ -9,6 +9,9 @@ window.SS_STORE = (function () {
     badges: [],
     taps: { right: 0, wrong: 0 },
     streak: { count: 0, last: '' },
+    wallet: { day: '', used: 0, diamonds: 0, chests: 0 },   // today's spent free points, diamonds, chests opened today
+    plan: 'free',       // 'free' | 'full' (Full Garden purchase; survives a progress reset)
+    masterOn: '',       // date the child first finished every world (shown on the certificate)
     settings: { sfx: true, voice: true, rate: 0.9, letterMode: 'names', unlockAll: false },
   });
 
@@ -28,6 +31,12 @@ window.SS_STORE = (function () {
     if (!obj(raw.streak) || typeof raw.streak.last !== 'string' || !Number.isFinite(raw.streak.count)) raw.streak = d.streak;
     if (!obj(raw.settings)) raw.settings = {};
     if (!obj(raw.taps)) raw.taps = {};
+    if (!obj(raw.wallet)) raw.wallet = {};
+    raw.wallet = Object.assign(d.wallet, raw.wallet);
+    if (typeof raw.wallet.day !== 'string') raw.wallet.day = '';
+    for (const k of ['used', 'diamonds', 'chests']) if (!(Number.isInteger(raw.wallet[k]) && raw.wallet[k] >= 0)) raw.wallet[k] = 0;
+    if (typeof raw.masterOn !== 'string') raw.masterOn = '';
+    if (raw.plan !== 'full') raw.plan = 'free';
     state = Object.assign(d, raw);
     state.settings = Object.assign(defaults().settings, (raw && raw.settings) || {});
     state.taps = Object.assign(defaults().taps, (raw && raw.taps) || {});
@@ -37,7 +46,8 @@ window.SS_STORE = (function () {
   } catch (e) { state = defaults(); }
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full / private mode */ } }
-  function reset() { const keep = state.settings; state = defaults(); state.settings = Object.assign(state.settings, keep); save(); }
+  // Reset keeps settings, the purchased plan and today's wallet, so a reset never refills the daily free points.
+  function reset() { const keep = state.settings, wallet = state.wallet, plan = state.plan; state = defaults(); state.settings = Object.assign(state.settings, keep); state.wallet = wallet; state.plan = plan; save(); }
 
   function today(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function touchStreak(now = new Date()) {

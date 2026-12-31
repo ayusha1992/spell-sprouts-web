@@ -84,7 +84,12 @@ window.SS_DATA = (function () {
     { id: 'market', name: 'Market Master', icon: 'basket', desc: 'Finish Market Master' },
     { id: 'perfect10', name: 'Perfect Speller', icon: 'star', desc: 'Get 3 stars on 10 words' },
     { id: 'streak3', name: 'Busy Bee', icon: 'trophy', desc: 'Play 3 days in a row' },
+    { id: 'master', name: 'Fruit & Veggie Master', art: 'crown', desc: 'Finish every world' },
   ];
+
+  // Daily play points. Each word costs wordCost when the child starts spelling it. When the free
+  // points run out, a treasure chest (one rewarded ad) gives chestDiamonds; one diamond = one word.
+  const economy = { dailyPoints: 1000, wordCost: 50, chestDiamonds: 3, maxChestsPerDay: 10, adSkipAfter: 5, adLength: 15 };
 
   const cheers = ['Amazing!', 'Super speller!', 'You did it!', 'Fantastic!', 'Hooray!', 'Brilliant!', 'Yummy work!'];
   const oops = ['Oops! Try again.', 'Not that one!', 'Almost! Try another.', 'Hmm, look again.'];
@@ -92,5 +97,5 @@ window.SS_DATA = (function () {
   const all = [];
   worlds.forEach((wd, wi) => wd.words.forEach((x, i) => { x.world = wd.id; x.wi = wi; x.i = i; all.push(x); }));
 
-  return { worlds, letterSounds, badges, cheers, oops, all };
+  return { worlds, letterSounds, badges, cheers, oops, all, economy };
 })();

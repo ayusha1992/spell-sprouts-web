@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Spell Sprouts · Owner admin</title>
+  <style>
+    :root { --ink: #2D2A4A; --muted: #6B6890; --green: #2BB673; --red: #E5484D; --line: #E7E3F5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink); background: #F7F5FF; }
+    main { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 12px; }
+    .sub { color: var(--muted); margin: 0 0 20px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(40, 30, 90, .05); }
+    label { display: block; font-weight: 600; margin: 10px 0 4px; }
+    input[type=text], input[type=password], input[type=number], select { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid #CFCAE6; border-radius: 10px; background: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; }
+    .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .switch:first-of-type { border-top: 0; }
+    .switch small { display: block; color: var(--muted); font-weight: 400; }
+    .switch input { width: 52px; height: 30px; accent-color: var(--green); }
+    table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); } th { font-size: 13px; color: var(--muted); }
+    td input { width: 120px; }
+    button { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 12px; border: 0; cursor: pointer; background: var(--green); color: #fff; }
+    button.ghost { background: #EEEAFB; color: var(--ink); }
+    button:disabled { opacity: .5; cursor: default; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .msg { margin-top: 10px; font-weight: 600; } .msg.err { color: var(--red); } .msg.ok { color: var(--green); }
+    .fine { color: var(--muted); font-size: 13px; }
+    code { background: #F1EEFC; padding: 1px 5px; border-radius: 6px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Spell Sprouts · Owner admin</h1>
+  <p class="sub">Change ads, the free daily limit and prices for every player. Changes go live about a minute after you save.</p>
+
+  <section class="card" id="login">
+    <h2>Sign in with your GitHub token</h2>
+    <p class="fine">Only someone who can push to <code id="repo-name"></code> can save changes. Use a fine-grained token limited to that repository with <b>Contents: Read and write</b>. The token stays in this browser tab only and is sent only to api.github.com.</p>
+    <label for="tok">GitHub token</label>
+    <input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <div class="row"><button id="signin">Sign in</button></div>
+    <p class="msg" id="login-msg" role="status"></p>
+  </section>
+
+  <form id="panel" hidden>
+    <section class="card">
+      <h2>Free version</h2>
+      <p class="fine">These rules apply only to the free plan. Full Garden players never see ads or limits.</p>
+      <label class="switch"><span>Ads in the treasure chest<small>Off: the chest gives diamonds straight away, with no ad.</small></span><input type="checkbox" id="adsEnabled"></label>
+      <label class="switch"><span>Daily free points limit<small>Off: free players spell without points (worlds stay limited).</small></span><input type="checkbox" id="dailyLimitEnabled"></label>
+      <div class="grid">
+        <div><label for="freeWorlds">Free worlds</label><input type="number" id="freeWorlds" min="0" max="4" step="1"></div>
+        <div><label for="dailyPoints">Free points a day</label><input type="number" id="dailyPoints" min="0" max="100000" step="10"></div>
+        <div><label for="wordCost">Points per word</label><input type="number" id="wordCost" min="1" max="10000" step="1"></div>
+        <div><label for="chestDiamonds">Diamonds per chest</label><input type="number" id="chestDiamonds" min="1" max="100" step="1"></div>
+        <div><label for="maxChestsPerDay">Chests a day</label><input type="number" id="maxChestsPerDay" min="0" max="100" step="1"></div>
+        <div><label for="adSkipAfter">Skip ad after (seconds)</label><input type="number" id="adSkipAfter" min="0" max="30" step="1"></div>
+        <div><label for="adLength">Ad length (seconds)</label><input type="number" id="adLength" min="3" max="60" step="1"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Prices</h2>
+      <table>
+        <thead><tr><th>Tier</th><th>US $</th><th>India ₹</th></tr></thead>
+        <tbody>
+          <tr><td>Full Garden unlock (one-time)</td><td><input type="number" id="fullGarden.USD" min="0" step="0.01"></td><td><input type="number" id="fullGarden.INR" min="0" step="1"></td></tr>
+          <tr><td>Classroom licence (per year)</td><td><input type="number" id="classroom.USD" min="0" step="0.01"></td><td><input type="number" id="classroom.INR" min="0" step="1"></td></tr>
+          <tr><td>Word pack (each)</td><td><input type="number" id="wordPack.USD" min="0" step="0.01"></td><td><input type="number" id="wordPack.INR" min="0" step="1"></td></tr>
+        </tbody>
+      </table>
+      <div class="grid">
+        <div><label for="classroomFreeSchools">Free classroom pilot schools</label><input type="number" id="classroomFreeSchools" min="0" step="1"></div>
+        <div><label for="purchaseMode">Purchases</label>
+          <select id="purchaseMode">
+            <option value="test">Test mode (unlock without paying)</option>
+            <option value="store">Google Play Billing</option>
+            <option value="off">Off (hide the shop)</option>
+          </select></div>
+      </div>
+      <p class="fine">Shown prices are for display. Google Play charges the price set on the Play Console product <code>full_garden</code>, so keep the two the same.</p>
+    </section>
+
+    <div class="row">
+      <button type="submit" id="save">Save and publish</button>
+      <button type="button" class="ghost" id="reload">Reload</button>
+      <button type="button" class="ghost" id="signout">Sign out</button>
+    </div>
+    <p class="msg" id="save-msg" role="status"></p>
+    <p class="fine" id="stamp"></p>
+  </form>
+</main>
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
