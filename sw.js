@@ -1,5 +1,5 @@
 /* Offline cache for the web/PWA build (the Android app bundles everything locally). */
-const CACHE = 'spell-sprouts-v6';
+const CACHE = 'spell-sprouts-v7';
 // Character voice clips: precache every clip listed in the manifest so the game talks offline.
 self.window = self; importScripts('js/voice-manifest.js');
 const VOICE = Object.keys(self.SS_VOICE || {}).map(k => `assets/voice/${k}.mp3`);
