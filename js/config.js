@@ -19,8 +19,18 @@ window.SS_CONFIG = (function () {
     // Google AdSense (website only; the Android app must use AdMob). Empty client = AdSense off, built-in ads are used.
     // Uses the H5 Games Ad Placement API (rewarded adBreak) and tags every request as child-directed.
     adsense: { client: '', test: true, frequencyHint: '30s' },
+    // Google Analytics 4 Measurement ID (G-XXXX). Empty = no tracking at all. Anonymous events only (see js/track.js).
+    analytics: { ga4: '' },
+    // Grown-ups' feedback goes to the owner's Google Form; empty hides the button.
+    feedback: { formUrl: '' },
+    // Ratings: the Android app asks Google Play for its in-app review sheet after a grown-up passes the gate,
+    // once the child has finished this many worlds. playLive shows a "Rate us on Google Play" link on the website too.
+    review: { enabled: true, askAfterWorlds: 1, playLive: false },
     updated: '',
   });
+  // Only Google Forms links: the button must never send grown-ups to an arbitrary site.
+  const FORM_URL = /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)[\w\-\/?=&.%]{1,300}$/;
+  const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.spelleats.app';
   const LIMITS = { dailyPoints: [0, 100000], wordCost: [1, 10000], chestDiamonds: [1, 100], maxChestsPerDay: [0, 100], adSkipAfter: [0, 30], adLength: [3, 60] };
 
   // Accept only known keys with sane values, so a bad file can never break the game.
@@ -43,6 +53,15 @@ window.SS_CONFIG = (function () {
       if (typeof a.client === 'string' && (a.client === '' || /^ca-pub-\d{10,20}$/.test(a.client))) d.adsense.client = a.client;
       if (typeof a.test === 'boolean') d.adsense.test = a.test;
       if (typeof a.frequencyHint === 'string' && /^\d{2,3}s$/.test(a.frequencyHint)) d.adsense.frequencyHint = a.frequencyHint;
+    }
+    if (raw.analytics && typeof raw.analytics === 'object' && typeof raw.analytics.ga4 === 'string'
+      && (raw.analytics.ga4 === '' || /^G-[A-Z0-9]{4,15}$/.test(raw.analytics.ga4))) d.analytics.ga4 = raw.analytics.ga4;
+    if (raw.feedback && typeof raw.feedback === 'object' && typeof raw.feedback.formUrl === 'string'
+      && (raw.feedback.formUrl === '' || FORM_URL.test(raw.feedback.formUrl))) d.feedback.formUrl = raw.feedback.formUrl;
+    if (raw.review && typeof raw.review === 'object') {
+      const r = raw.review;
+      for (const k of ['enabled', 'playLive']) if (typeof r[k] === 'boolean') d.review[k] = r[k];
+      if (Number.isInteger(r.askAfterWorlds) && r.askAfterWorlds >= 1 && r.askAfterWorlds <= 10) d.review.askAfterWorlds = r.askAfterWorlds;
     }
     if (typeof raw.updated === 'string') d.updated = raw.updated.slice(0, 40);
     return d;
@@ -77,5 +96,5 @@ window.SS_CONFIG = (function () {
     catch (e) { return (cur === 'INR' ? '₹' : '$') + v; }
   }
 
-  return { get c() { return cfg; }, clean, defaults, ready, currency, price };
+  return { get c() { return cfg; }, clean, defaults, ready, currency, price, PLAY_URL };
 })();

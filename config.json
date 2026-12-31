@@ -31,5 +31,16 @@
     "client": "",
     "test": true,
     "frequencyHint": "30s"
+  },
+  "analytics": {
+    "ga4": ""
+  },
+  "feedback": {
+    "formUrl": ""
+  },
+  "review": {
+    "enabled": true,
+    "askAfterWorlds": 1,
+    "playLive": false
   }
 }

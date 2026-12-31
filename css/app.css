@@ -493,3 +493,8 @@ canvas.sparkles { position: fixed; inset: 0; width: 100vw; height: 100vh; z-inde
   .win-modal.crowned .win-word { font-size: 1.15em; }
   .win-modal.crowned .stars.big img { width: 28px; }
 }
+
+/* Grown-ups: feedback + Play rating */
+.help-card { grid-column: 1 / -1; }
+.help-card .row { flex-wrap: wrap; gap: .6em; }
+.help-card [data-act=rate] { color: #fff; }

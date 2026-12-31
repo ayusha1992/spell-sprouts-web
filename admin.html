@@ -76,6 +76,19 @@
     </section>
 
     <section class="card">
+      <h2>Tracking, feedback and ratings</h2>
+      <p class="fine">Tracking uses Google Analytics 4 and sends anonymous events only: <b>sign_up</b> (new player), <b>login</b> (returning player), world_complete, unlock_full_garden, chest_open, certificate_download, feedback_open, rate_open, review_prompt. It never sends names. Leave the ID empty to turn tracking off. See them in GA4 under Reports &rarr; Realtime and Engagement &rarr; Events.</p>
+      <div class="grid">
+        <div><label for="ga4">GA4 Measurement ID</label><input id="ga4" placeholder="G-XXXXXXXXXX" autocomplete="off" spellcheck="false"></div>
+        <div><label for="askAfterWorlds">Ask for a Play rating after this many worlds</label><input id="askAfterWorlds" type="number" min="1" max="10"></div>
+      </div>
+      <label for="formUrl">Feedback Google Form link (shown to grown-ups only)</label>
+      <input id="formUrl" placeholder="https://forms.gle/..." autocomplete="off" spellcheck="false">
+      <label class="switch"><span>Ask for Play Store ratings<small>Android: Google Play's own star sheet, after a grown-up passes the gate (at most every 30 days), plus a "Rate us" button.</small></span><input type="checkbox" id="reviewEnabled"></label>
+      <label class="switch"><span>App is live on Google Play<small>Also shows "Rate us on Google Play" on the website. Turn on once the store listing is public.</small></span><input type="checkbox" id="playLive"></label>
+    </section>
+
+    <section class="card">
       <h2>Prices</h2>
       <table>
         <thead><tr><th>Tier</th><th>US $</th><th>India ₹</th></tr></thead>

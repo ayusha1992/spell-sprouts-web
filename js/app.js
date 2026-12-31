@@ -1,6 +1,7 @@
 /* SpellEats — app controller. Plain JS, no build step; runs in Android WebView, PWA and desktop browsers. */
 (function () {
   const D = window.SS_DATA, C = window.SS_CHARS, A = window.SS_AUDIO, S = window.SS_STORE, ART = window.SS_ART, ADS = window.SS_ADS, CFG = window.SS_CONFIG;
+  const TR = window.SS_TRACK || { event() {} };   // anonymous GA4 events (no names), off until the owner sets an ID
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const app = $('#app');
@@ -176,7 +177,9 @@
     const finish = (named) => {
       const nm = $('#nm'); if (!nm) return; // a queued Enter can fire after the screen has already changed
       S.s.name = named ? Array.from(nm.value.normalize('NFC').trim().replace(/[^\p{L}\p{M}\p{N} '-]/gu, '').replace(/^\p{M}+/u, '')).slice(0, 16).join('') : '';
-      S.s.onboarded = true; S.save(); A.play('chatter'); go('home');
+      S.s.onboarded = true; S.save(); A.play('chatter');
+      TR.event('sign_up', { method: named && S.s.name ? 'name' : 'skip' });
+      go('home');
     };
     $('[data-act=start]').onclick = () => finish(true);
     $('[data-act=skip]').onclick = () => finish(false);
@@ -474,6 +477,7 @@
     if (t0 !== token || screen !== 'play') return;
     const next = i + 1 < wd.words.length ? { wi, i: i + 1 } : null;
     const worldJustDone = newBadges.includes(wd.id);
+    if (worldJustDone) TR.event('world_complete', { world: wd.id, worlds_done: D.worlds.filter(worldDone).length });
     const nextWorld = worldJustDone && wi + 1 < D.worlds.length ? D.worlds[wi + 1] : null;
     const finished = worldJustDone && isMaster(); // that crown was the last one: the grand finale is next
     const m = document.createElement('div');
@@ -610,6 +614,7 @@
         return;
       }
       const ww = wallet(); ww.chests++; ww.diamonds += E.chestDiamonds; S.save();
+      TR.event('chest_open', { ad: adsOn() ? ADS.provider() : 'none' });
       btn.classList.remove('wobble'); btn.disabled = true;
       btn.innerHTML = ART.chest(true) + Array.from({ length: E.chestDiamonds }, (_, k) => `<span class="gem-fly" style="--k:${k}">${ART.gem()}</span>`).join('');
       $('h2', m).textContent = `You found ${E.chestDiamonds} diamonds!`;
@@ -789,6 +794,7 @@
       A.play('pop');
       if (!canvas || drawnFor !== nm) { clearTimeout(timer); await render(); }
       if (t !== token || !canvas) return;
+      TR.event('certificate_download');
       const file = `SpellEats-Certificate-${(nm || 'Master').replace(/[^\p{L}\p{N}-]+/gu, '-')}.png`;
       if (window.AndroidFiles && typeof AndroidFiles.saveImage === 'function') {
         window.__ssSaved = (r) => { msg.textContent = r === 'ok' ? 'Saved to your Pictures folder!' : 'Could not save the certificate. Please allow storage and try again.'; };
@@ -868,10 +874,11 @@
           ${toggle('sounds', 'Say letter sounds (ah, buh, kuh) instead of names', s.letterMode === 'sounds')}
           ${toggle('unlockAll', 'Unlock all worlds and words', s.unlockAll)}
           <button class="btn danger" data-act="reset">Reset all progress</button>
-          <p class="fine">${isFull() ? 'Full Garden: no ads and no daily limit.' : `Free plan: worlds 1–${CFG.c.freeWorlds}${limitOn() ? `, ${E.dailyPoints / E.wordCost} free words a day` : ''}${adsOn() ? ', and a short child-friendly ad (skippable after ' + E.adSkipAfter + ' seconds) only when your child chooses to open a treasure chest for extra words' : ''}.`} SpellEats collects no personal data; progress is saved only on this device.</p>
+          <p class="fine">${isFull() ? 'Full Garden: no ads and no daily limit.' : `Free plan: worlds 1–${CFG.c.freeWorlds}${limitOn() ? `, ${E.dailyPoints / E.wordCost} free words a day` : ''}${adsOn() ? ', and a short child-friendly ad (skippable after ' + E.adSkipAfter + ' seconds) only when your child chooses to open a treasure chest for extra words' : ''}.`} SpellEats collects no personal data; progress is saved only on this device.${CFG.c.analytics.ga4 ? ' We count anonymous app use (for example, how many worlds are finished) to improve the game. No names are sent.' : ''}</p>
           <p class="fine">Fruit &amp; vegetable artwork: Twemoji © Twitter/X and contributors, CC-BY 4.0. Characters and app © SpellEats.</p>
         </div>
         ${plansCard()}
+        ${helpCard()}
       </section>`;
     $$('.switch input').forEach(inp => inp.onchange = () => {
       const k = inp.dataset.k, v = inp.checked;
@@ -882,6 +889,50 @@
     });
     $('[data-act=reset]').onclick = () => confirmBox('Reset all progress? Stars, seeds and badges will be cleared.', () => { S.reset(); go('home'); });
     wirePlans(args);
+    wireHelp();
+    askForReview();
+  }
+
+  /* ---------- FEEDBACK + RATINGS (grown-ups only) ---------- */
+  const store = () => window.AndroidStore;
+  const canRate = () => CFG.c.review.enabled && (!!store() || CFG.c.review.playLive);
+  function helpCard() {
+    const form = CFG.c.feedback.formUrl;
+    if (!form && !canRate()) return '';
+    return `<div class="card help-card">
+      <h2>Help SpellEats grow</h2>
+      <p>Tell us what your child loves, or what we can do better. It takes a minute.</p>
+      <div class="row">
+        ${canRate() ? `<button class="btn primary" data-act="rate">${'\u2605'.repeat(5)} <span>Rate us on Google Play</span></button>` : ''}
+        ${form ? '<button class="btn secondary" data-act="feedback">Send feedback</button>' : ''}
+      </div>
+    </div>`;
+  }
+  function openOut(url) {
+    if (store() && typeof store().open === 'function') return store().open(url);
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
+  }
+  function wireHelp() {
+    const rate = $('[data-act=rate]'), fb = $('[data-act=feedback]');
+    if (rate) rate.onclick = () => {
+      A.play('tap'); TR.event('rate_open', { from: 'button' });
+      if (store() && typeof store().rate === 'function') store().rate(); else openOut(CFG.PLAY_URL);
+    };
+    if (fb) fb.onclick = () => { A.play('tap'); TR.event('feedback_open'); openOut(CFG.c.feedback.formUrl); };
+  }
+  // Google Play's own star sheet, shown at a calm moment: a grown-up just passed the gate, and the child has
+  // finished enough worlds. Google decides whether it actually appears (it has its own quota), so we ask at most
+  // once every 30 days. Never during play, and never filtered by a "do you like us?" question (Play policy).
+  function askForReview() {
+    const r = CFG.c.review, st = store();
+    if (!r.enabled || !st || typeof st.askReview !== 'function') return;
+    if (D.worlds.filter(worldDone).length < r.askAfterWorlds) return;
+    const last = S.s.reviewAskedAt || 0;
+    if (Date.now() - last < 30 * 864e5) return;
+    S.s.reviewAskedAt = Date.now(); S.save();
+    TR.event('review_prompt');
+    setTimeout(() => { if (screen === 'parents') st.askReview(); }, 1200);
   }
 
   /* ---------- SHOP: Full Garden unlock (behind the grown-up gate) ---------- */
@@ -913,7 +964,7 @@
   function wirePlans(args) {
     const msg = $('.shop-msg');
     const done = (ok, text) => {
-      if (ok) { S.s.plan = 'full'; S.save(); A.play('unlock'); sparkles({ count: 80, ms: 2500, burst: true }); go('parents'); }
+      if (ok) { S.s.plan = 'full'; S.save(); TR.event('unlock_full_garden', { mode: CFG.c.purchaseMode }); A.play('unlock'); sparkles({ count: 80, ms: 2500, burst: true }); go('parents'); }
       else if (msg) msg.textContent = text || 'The purchase did not finish. You have not been charged.';
     };
     window.__ssPurchased = (ok) => done(ok === true || ok === 'ok');
@@ -1010,5 +1061,6 @@
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
+  if (S.s.onboarded) TR.event('login', { method: 'returning', words: learnedCount(), plan: isFull() ? 'full' : 'free' });
   go('home');
 })();

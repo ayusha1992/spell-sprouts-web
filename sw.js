@@ -1,10 +1,10 @@
 /* Offline cache for the web/PWA build (the Android app bundles everything locally). */
-const CACHE = 'spell-sprouts-v9';
+const CACHE = 'spell-sprouts-v10';
 // Character voice clips: precache every clip listed in the manifest so the game talks offline.
 self.window = self; importScripts('js/voice-manifest.js');
 const VOICE = Object.keys(self.SS_VOICE || {}).map(k => `assets/voice/${k}.mp3`);
 const WORDS = ['apple','pear','kiwi','lemon','mango','grape','peach','cherry','banana','melon','orange','coconut','pineapple','strawberry','blueberry','watermelon','avocado','olive','tomato','corn','carrot','potato','onion','garlic','pepper','peas','ginger','broccoli','cucumber','eggplant','lettuce','mushroom','beans','seedling','star','trophy','basket'];
-const FILES = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/characters.js', 'js/voice-manifest.js', 'js/audio.js', 'js/store.js', 'js/config.js', 'js/art.js', 'js/ads.js', 'js/app.js',
+const FILES = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/characters.js', 'js/voice-manifest.js', 'js/audio.js', 'js/store.js', 'js/config.js', 'js/track.js', 'js/art.js', 'js/ads.js', 'js/app.js',
   'manifest.webmanifest', 'assets/icon.svg', 'assets/fonts/baloo2-latin.woff2', ...WORDS.map(w => `assets/produce/${w}.svg`), ...VOICE, 'assets/sfx/cheer.mp3', 'assets/sfx/laugh.mp3', 'assets/sfx/chatter.mp3'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

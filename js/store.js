@@ -11,6 +11,7 @@ window.SS_STORE = (function () {
     streak: { count: 0, last: '' },
     wallet: { day: '', used: 0, diamonds: 0, chests: 0 },   // today's spent free points, diamonds, chests opened today
     plan: 'free',       // 'free' | 'full' (Full Garden purchase; survives a progress reset)
+    reviewAskedAt: 0,   // when the Play review sheet was last requested (at most once every 30 days)
     masterOn: '',       // date the child first finished every world (shown on the certificate)
     settings: { sfx: true, voice: true, rate: 0.9, letterMode: 'names', unlockAll: false },
   });
@@ -37,6 +38,7 @@ window.SS_STORE = (function () {
     for (const k of ['used', 'diamonds', 'chests']) if (!(Number.isInteger(raw.wallet[k]) && raw.wallet[k] >= 0)) raw.wallet[k] = 0;
     if (typeof raw.masterOn !== 'string') raw.masterOn = '';
     if (raw.plan !== 'full') raw.plan = 'free';
+    if (!(Number.isFinite(raw.reviewAskedAt) && raw.reviewAskedAt >= 0)) raw.reviewAskedAt = 0;
     state = Object.assign(d, raw);
     state.settings = Object.assign(defaults().settings, (raw && raw.settings) || {});
     state.taps = Object.assign(defaults().taps, (raw && raw.taps) || {});
@@ -47,7 +49,7 @@ window.SS_STORE = (function () {
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full / private mode */ } }
   // Reset keeps settings, the purchased plan and today's wallet, so a reset never refills the daily free points.
-  function reset() { const keep = state.settings, wallet = state.wallet, plan = state.plan; state = defaults(); state.settings = Object.assign(state.settings, keep); state.wallet = wallet; state.plan = plan; save(); }
+  function reset() { const keep = state.settings, wallet = state.wallet, plan = state.plan, asked = state.reviewAskedAt; state = defaults(); state.settings = Object.assign(state.settings, keep); state.wallet = wallet; state.plan = plan; state.reviewAskedAt = asked; save(); }
 
   function today(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function touchStreak(now = new Date()) {

@@ -27,6 +27,8 @@
     PRICES.forEach(t => ['USD', 'INR'].forEach(cur => $(`${t}.${cur}`).value = c.prices[t][cur]));
     $('purchaseMode').value = c.purchaseMode;
     $('adsenseClient').value = c.adsense.client; $('adsenseFreq').value = c.adsense.frequencyHint; $('adsenseTest').checked = c.adsense.test;
+    $('ga4').value = c.analytics.ga4; $('formUrl').value = c.feedback.formUrl;
+    $('reviewEnabled').checked = c.review.enabled; $('playLive').checked = c.review.playLive; $('askAfterWorlds').value = c.review.askAfterWorlds;
     $('stamp').textContent = c.updated ? `Last published ${new Date(c.updated).toLocaleString()}` : '';
   }
   function read() {
@@ -38,6 +40,9 @@
       prices: Object.fromEntries(PRICES.map(t => [t, { USD: Number($(`${t}.USD`).value), INR: Number($(`${t}.INR`).value) }])),
       classroomFreeSchools: int('classroomFreeSchools'),
       adsense: { client: $('adsenseClient').value.trim(), test: $('adsenseTest').checked, frequencyHint: $('adsenseFreq').value.trim() || '30s' },
+      analytics: { ga4: $('ga4').value.trim().toUpperCase() },
+      feedback: { formUrl: $('formUrl').value.trim() },
+      review: { enabled: $('reviewEnabled').checked, playLive: $('playLive').checked, askAfterWorlds: int('askAfterWorlds') },
       updated: new Date().toISOString(),
     };
     // Run the same checks as the app; anything it would reject is reported instead of silently dropped.
@@ -47,6 +52,9 @@
     for (const t of PRICES) for (const cur of ['USD', 'INR']) if (cleaned.prices[t][cur] !== Math.round(c.prices[t][cur] * 100) / 100) bad.push(`${t} ${cur}`);
     if (cleaned.adsense.client !== c.adsense.client) bad.push('Publisher ID (looks like ca-pub-1234567890123456)');
     if (cleaned.adsense.frequencyHint !== c.adsense.frequencyHint) bad.push('Minimum time between ads (like 30s)');
+    if (cleaned.analytics.ga4 !== c.analytics.ga4) bad.push('GA4 Measurement ID (looks like G-ABC123XYZ9)');
+    if (cleaned.feedback.formUrl !== c.feedback.formUrl) bad.push('Feedback link (must be a docs.google.com/forms or forms.gle link)');
+    if (cleaned.review.askAfterWorlds !== c.review.askAfterWorlds) bad.push('Ask for a rating after (1-10 worlds)');
     if (bad.length) throw new Error('Check these values: ' + bad.join(', '));
     return cleaned;
   }
