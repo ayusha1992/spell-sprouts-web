@@ -26,7 +26,7 @@
     }
   },
   "classroomFreeSchools": 50,
-  "updated": "",
+  "updated": "2026-12-31T15:02:51Z",
   "adsense": {
     "client": "",
     "test": true,
@@ -36,7 +36,7 @@
     "ga4": ""
   },
   "feedback": {
-    "formUrl": ""
+    "formUrl": "https://forms.gle/CpyWekDvdqkw5yds5"
   },
   "review": {
     "enabled": true,
